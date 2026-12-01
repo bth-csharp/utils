@@ -11,35 +11,41 @@ public class MediaLibrary
     {
         this._mediaList = new List<IMedia>();
         this._fileName = fileName;
-    }
-
-    public void Add(IMedia media)
-    {
-        this._mediaList.Add(media);
+        this.Load();
     }
 
     public bool Add(List<string> mediaData)
     {
         IMedia? media = MediaFactory.CreateMedia(mediaData);
+        bool addOk = false;
 
-        if (media == null)
+        if (media != null)
         {
-            return false;
+            this._mediaList.Add(media);
+            addOk = true;
         }
-        this._mediaList.Add(media);
         
-        return true;
+        return addOk;
+    }
+
+    // Returns a list of prompts for the media type "type"
+    // For example the media type "PODCAST"
+    public static List<string> MediaPrompts(string type)
+    {
+        return MediaFactory.MediaPrompts(type);
     }
 
     public bool Remove(int number)
     {
-        if (!this.IsValidNumber(number))
+        bool removeOk = false;
+
+        if (this.IsValidNumber(number))
         {
-            return false;
+            this._mediaList.RemoveAt(number - 1);
+            removeOk = true;
         }
-        this._mediaList.RemoveAt(number - 1);
         
-        return true;
+        return removeOk;
     }
 
     public int GetCount()
@@ -61,29 +67,29 @@ public class MediaLibrary
 
     public string Play(int number)
     {
-        if (!this.IsValidNumber(number))
+        string playResult = "";
+
+        if (this.IsValidNumber(number))
         {
-            return "";
+            playResult = this._mediaList[number - 1].Play();
         }
         
-        return this._mediaList[number - 1].Play();
+        return playResult;
     }
 
     public bool Rate(int number, int rating)
     {
-        if (!this.IsValidNumber(number))
+        bool rateOk = false;
+
+        if (this.IsValidNumber(number) && this._mediaList[number - 1] is IRateable rateable)
         {
-            return false;
-        }
-        if (this._mediaList[number - 1] is IRateable rateable)
-        {
-            return rateable.Rate(rating);
+            rateOk = rateable.Rate(rating);
         }
         
-        return false;
+        return rateOk;
     }
 
-    public void Load()
+    private void Load()
     {
         string[] lines = FileHandler.ReadFromFile(this._fileName);
 

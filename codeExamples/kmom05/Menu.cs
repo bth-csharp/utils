@@ -2,39 +2,40 @@ namespace MiniStream.src;
 
 public static class Menu
 {
-    private const string MOVIE = "MOVIE";
-    private const string SERIES = "SERIES";
-    private const string PODCAST = "PODCAST";
     private const string NOT_RATED = "0";
+    private static MediaLibrary? _library;
 
     public static void Run(MediaLibrary library)
     {
         bool running = true;
+        _library = library;
 
         while (running)
         {
             PrintMenu();
-            string choice = ReadText("Välj: ");
+            Console.WriteLine("Välj: ");
+            string choice = Console.ReadLine() ?? "";
 
             switch (choice)
             {
                 case "1":
-                    ShowAll(library);
+                    ShowAll();
                     break;
                 case "2":
-                    AddMedia(library);
+                    AddMedia();
                     break;
                 case "3":
-                    RemoveMedia(library);
+                    RemoveMedia();
                     break;
                 case "4":
-                    PlayMedia(library);
+                    PlayMedia();
                     break;
                 case "5":
-                    RateMedia(library);
+                    RateMedia();
                     break;
                 case "e":
                     running = false;
+                    _library.Save();
                     break;
                 default:
                     Console.WriteLine("Ogiltigt val, försök igen.");
@@ -45,8 +46,7 @@ public static class Menu
 
     private static void PrintMenu()
     {
-        Console.WriteLine();
-        Console.WriteLine("===== MiniStream =====");
+        Console.WriteLine("\n===== MiniStream =====");
         Console.WriteLine("1 - Visa all media");
         Console.WriteLine("2 - Lägg till media");
         Console.WriteLine("3 - Ta bort media");
@@ -55,153 +55,163 @@ public static class Menu
         Console.WriteLine("e - Avsluta programmet");
     }
 
-    private static bool ShowAll(MediaLibrary library)
+    private static void ShowAll()
     {
-        if (library.GetCount() == 0)
+        if ( _library != null && _library.GetCount() != 0)
+        {
+            Console.Write("\n" + _library.GetAllInformation());            
+        }
+        else
         {
             Console.WriteLine("Det finns inga media i biblioteket.");
-            return false;
         }
-        Console.WriteLine();
-        Console.Write(library.GetAllInformation());
-
-        return true;
     }
 
-    private static void AddMedia(MediaLibrary library)
+    private static void AddMedia()
     {
         string type = ReadMediaType();
 
         if (type == "")
         {
             Console.WriteLine("Ogiltig typ.");
-            return;
-        }
-
-        List<string> mediaData = ReadMediaData(type);
-        if (library.Add(mediaData))
-        {
-            Console.WriteLine($"{mediaData[1]} har lagts till.");
         }
         else
         {
-            Console.WriteLine("Mediet kunde inte läggas till.");
+            List<string> mediaData = ReadMediaData(type);
+            if (_library != null && _library.Add(mediaData))
+            {
+                Console.WriteLine($"{mediaData[1]} har lagts till.");
+            }
+            else
+            {
+                Console.WriteLine("Mediet kunde inte läggas till.");
+            }
         }
     }
 
     private static string ReadMediaType()
     {
+        string mediaType = "";
+
         Console.WriteLine("1 - Film");
         Console.WriteLine("2 - Serie");
         Console.WriteLine("3 - Podd");
-        switch (ReadText("Välj typ: "))
+        Console.WriteLine("Välj typ: ");
+        string choice = Console.ReadLine() ?? "";
+        switch (choice)
         {
             case "1":
-                return MOVIE;
+                mediaType = "MOVIE";
+                break;
             case "2":
-                return SERIES;
+                mediaType = "SERIES";
+                break;
             case "3":
-                return PODCAST;
-            default:
-                return "";
+                mediaType = "PODCAST";
+                break;
         }
+
+        return mediaType;
     }
 
-    // Same order as a line in the file, e.g. MOVIE;Interstellar;2014;11;0;169
+    // Presents the prompts for all attributes required by the specified
+    // media type and collects the user input.
+    // Returns a list of strings with answers. 
     private static List<string> ReadMediaData(string type)
     {
         List<string> mediaData = new List<string>();
+        List<string> mediaPrompts = new List<string>();
+
+        if (_library != null)
+        {
+            mediaPrompts = MediaLibrary.MediaPrompts(type);
+        }
 
         mediaData.Add(type);
-        mediaData.Add(ReadText("Titel: "));
-        mediaData.Add(ReadInt("År: ").ToString());
-        if (type == PODCAST)
+        foreach (string prompt in mediaPrompts)
         {
-            mediaData.Add(ReadText("Programledare: "));
-            mediaData.Add(ReadInt("Antal avsnitt: ").ToString());
-            return mediaData;
+            Console.WriteLine(prompt);
+            mediaData.Add(Console.ReadLine() ?? "");
         }
-        mediaData.Add(ReadInt("Åldersgräns: ").ToString());
-        mediaData.Add(NOT_RATED);
-        string lastPrompt = type == MOVIE ? "Längd i minuter: " : "Antal säsonger: ";
-        mediaData.Add(ReadInt(lastPrompt).ToString());
         
         return mediaData;
     }
 
-    private static void RemoveMedia(MediaLibrary library)
+    private static void RemoveMedia()
     {
-        if (!ShowAll(library))
+        if (_library != null && _library.GetCount() != 0)
         {
-            return;
-        }
-        if (library.Remove(ReadInt("Nummer att ta bort: ")))
-        {
-            Console.WriteLine("Mediet har tagits bort.");
+            ShowAll();
+            int number = ReadInt("Nummer att ta bort: ");
+            bool removeOk = _library.Remove(number);
+            if ( removeOk )
+            {
+                Console.WriteLine("Mediet har tagits bort.");                
+            }
+            else
+            {
+                Console.WriteLine("Det finns inget media med det numret.");
+            }
         }
         else
         {
-            Console.WriteLine("Det finns inget media med det numret.");
+            Console.WriteLine("Det finns inga media i biblioteket.");
         }
     }
 
-    private static void PlayMedia(MediaLibrary library)
+    private static void PlayMedia()
     {
-        if (!ShowAll(library))
+        string result = "Det finns inget media med det numret.";
+
+        if (_library != null && _library.GetCount() != 0)
         {
-            return;
-        }
-        string result = library.Play(ReadInt("Nummer att spela upp: "));
-        if (result == "")
-        {
-            Console.WriteLine("Det finns inget media med det numret.");
-            return;
+            ShowAll();
+            int number = ReadInt("Nummer att spela upp: ");
+            result = _library.Play(number);
         }
         Console.WriteLine(result);
     }
 
-    private static void RateMedia(MediaLibrary library)
+    private static void RateMedia()
     {
-        if (!ShowAll(library))
+        string result = "Ogiltigt nummer eller betyg, eller så kan mediet inte betygsättas.";
+
+        if (_library != null && _library.GetCount() != 0)
         {
-            return;
-        }
-        int number = ReadInt("Nummer att betygsätta: ");
-        int rating = ReadInt("Betyg (1-5): ");
-        if (library.Rate(number, rating))
-        {
-            Console.WriteLine("Betyget har sparats.");
+            ShowAll();
+            int number = ReadInt("Nummer att betygsätta: ");
+            int rating = ReadInt("Betyg (1-5): ");
+            if ( _library.Rate(number, rating) )
+            {
+                result = "Betyget har sparats.";
+            }
         }
         else
         {
-            Console.WriteLine("Ogiltigt nummer eller betyg, eller så kan mediet inte betygsättas.");
+            result = "Det finns inga media i biblioteket.";
         }
-    }
-
-    private static string ReadText(string prompt)
-    {
-        while (true)
-        {
-            Console.Write(prompt);
-            string input = (Console.ReadLine() ?? "").Trim();
-            if (input != "" && !input.Contains(';'))
-            {
-                return input;
-            }
-            Console.WriteLine("Du måste skriva något och får inte använda tecknet ';'.");
-        }
+        Console.WriteLine(result);
     }
 
     private static int ReadInt(string prompt)
     {
-        while (true)
+        bool inputOk = false;
+        int number = 0;
+
+        while (!inputOk)
         {
-            string input = ReadText(prompt);
-            if (int.TryParse(input, out int number))
+            Console.WriteLine(prompt);
+            string input = Console.ReadLine() ?? "";
+            if (int.TryParse(input, out number))
             {
-                return number;
+                inputOk = true;
             }
-            Console.WriteLine("Du måste skriva ett heltal.");
+            else
+            {
+                Console.WriteLine("Du måste skriva ett heltal.");
+            }
         }
+
+        return number;
     }
 }
