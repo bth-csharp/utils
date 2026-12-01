@@ -64,12 +64,14 @@ public static class Menu
         }
         Console.WriteLine();
         Console.Write(library.GetAllInformation());
+
         return true;
     }
 
     private static void AddMedia(MediaLibrary library)
     {
         string type = ReadMediaType();
+
         if (type == "")
         {
             Console.WriteLine("Ogiltig typ.");
@@ -109,6 +111,7 @@ public static class Menu
     private static List<string> ReadMediaData(string type)
     {
         List<string> mediaData = new List<string>();
+
         mediaData.Add(type);
         mediaData.Add(ReadText("Titel: "));
         mediaData.Add(ReadInt("År: ").ToString());
@@ -122,6 +125,7 @@ public static class Menu
         mediaData.Add(NOT_RATED);
         string lastPrompt = type == MOVIE ? "Längd i minuter: " : "Antal säsonger: ";
         mediaData.Add(ReadInt(lastPrompt).ToString());
+        
         return mediaData;
     }
 

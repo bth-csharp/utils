@@ -20,12 +20,14 @@ public class MediaLibrary
 
     public bool Add(List<string> mediaData)
     {
-        IMedia? media = Media.Create(mediaData);
+        IMedia? media = MediaFactory.CreateMedia(mediaData);
+
         if (media == null)
         {
             return false;
         }
         this._mediaList.Add(media);
+        
         return true;
     }
 
@@ -36,6 +38,7 @@ public class MediaLibrary
             return false;
         }
         this._mediaList.RemoveAt(number - 1);
+        
         return true;
     }
 
@@ -47,10 +50,12 @@ public class MediaLibrary
     public string GetAllInformation()
     {
         string result = "";
+
         for (int i = 0; i < this._mediaList.Count; i++)
         {
             result += $"{i + 1}. {this._mediaList[i].GetInformation()}{Environment.NewLine}";
         }
+        
         return result;
     }
 
@@ -60,6 +65,7 @@ public class MediaLibrary
         {
             return "";
         }
+        
         return this._mediaList[number - 1].Play();
     }
 
@@ -73,12 +79,14 @@ public class MediaLibrary
         {
             return rateable.Rate(rating);
         }
+        
         return false;
     }
 
     public void Load()
     {
         string[] lines = FileHandler.ReadFromFile(this._fileName);
+
         foreach (string line in lines)
         {
             this.Add(new List<string>(line.Split(SEPARATOR)));
@@ -88,6 +96,7 @@ public class MediaLibrary
     public void Save()
     {
         string[] lines = new string[this._mediaList.Count];
+        
         for (int i = 0; i < this._mediaList.Count; i++)
         {
             lines[i] = this._mediaList[i].ToFileFormat();
