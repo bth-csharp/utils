@@ -9,17 +9,28 @@ public static class MediaFactory
     {
         IMedia? media = null;
         
-        switch (parts[0]) // parts[0] contains media type
+        try
         {
-            case Movie.MEDIA_TYPE:
-                media = CreateMovie(parts);
-                break;
-            case Series.MEDIA_TYPE:
-                media = CreateSeries(parts);
-                break;
-            case Podcast.MEDIA_TYPE:
-                media = CreatePodcast(parts);
-                break;
+            switch (parts[0]) // parts[0] contains media type
+            {
+                case Movie.MEDIA_TYPE:
+                    media = CreateMovie(parts);
+                    break;
+                case Series.MEDIA_TYPE:
+                    media = CreateSeries(parts);
+                    break;
+                case Podcast.MEDIA_TYPE:
+                    media = CreatePodcast(parts);
+                    break;
+            }
+        }
+        catch (FormatException)
+        {
+            media = null;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            media = null;
         }
 
         return media;
