@@ -25,6 +25,7 @@ public static class MediaFactory
         return media;
     }
 
+    // Tänk på att du kanske har fler attribut här, det här är bara ett exempel på hur det kan se ut
     private static Movie CreateMovie(List<string> parts)
     {
         Movie movie = new Movie(parts[1], int.Parse(parts[2]), int.Parse(parts[3]), int.Parse(parts[5]));
@@ -33,6 +34,7 @@ public static class MediaFactory
         return movie;
     }
 
+    // Tänk på att du kanske har fler attribut här, det här är bara ett exempel på hur det kan se ut
     private static Series CreateSeries(List<string> parts)
     {
         Series series = new Series(parts[1], int.Parse(parts[2]), int.Parse(parts[3]), int.Parse(parts[5]));
