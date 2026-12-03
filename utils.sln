@@ -35,7 +35,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Testing", "Testing", "{2E78
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Card31", "codeExamples\kmom03\Card31\Card31.csproj", "{237D0013-42A8-49BE-9F5A-AF106B9A5356}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MenuApp2", "codeExamples\kmom05\MenuApp2\MenuApp2.csproj", "{DC6706BA-F49E-4272-8A0A-BDCE04850105}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MenuApp2", "codeExamples\kmom06\MenuApp2\MenuApp2.csproj", "{DC6706BA-F49E-4272-8A0A-BDCE04850105}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
