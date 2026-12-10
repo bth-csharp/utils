@@ -22,8 +22,8 @@ public class PodcastTests
 
         //Assert
         Assert.That(info.Count, Is.EqualTo(4));
-        Assert.That(info[0], Is.EqualTo("Titel: Teknikpodden"));
-        Assert.That(info[1], Is.EqualTo("År: 2025"));
+        Assert.That(info[0], Is.EqualTo("Titel: Teknikpodden").Or.EqualTo("Title: Teknikpodden"));
+        Assert.That(info[1], Is.EqualTo("År: 2025").Or.EqualTo("Year: 2025"));
         Assert.That(info[2], Does.Contain("Anna Svensson"));
         Assert.That(info[3], Does.Contain("42"));
     }

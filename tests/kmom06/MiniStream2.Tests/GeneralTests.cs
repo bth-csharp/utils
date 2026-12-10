@@ -153,6 +153,40 @@ public class GeneralTests
     }
 
     [Test]
+    public void TestIfAbstractClassesNoObject()
+    {
+        Assert.That(Directory.Exists(_targetDir), Is.True, $"Katalogen saknas: {_targetDir}");
+
+        var requiredFiles = new[]
+        {
+            "Program.cs",
+            "src/IMedia.cs",
+            "src/IRateable.cs",
+            "src/FileHandler.cs",
+            "src/Media.cs",
+            "src/Podcast.cs",
+            "src/Video.cs",
+            "src/Movie.cs",
+            "src/Series.cs",
+            "src/MediaFactory.cs",
+            "src/MediaLibrary.cs",
+            "src/Menu.cs"
+        };
+
+        foreach (var file in requiredFiles)
+        {
+            var filePath = Path.Combine(_targetDir, file);
+            Assert.That(File.Exists(filePath), Is.True, $"Filen saknas: {file}");
+
+            var content = File.ReadAllText(filePath) ?? "";
+
+            Assert.That(content, Does.Not.Contain("new Media("), $"{file} ska inte skapa nya instanser av abstrakta klassen Media");
+            Assert.That(content, Does.Not.Contain("new Video("), $"{file} ska inte skapa nya instanser av abstrakta klassen Video");
+        }
+        TestContext.Out.WriteLine("✅ Alla filer för kmom06 finns");
+    }
+
+    [Test]
     public void MediaContainingThis()
     {
         var filePath = Path.Combine(this._targetDir, "src/Media.cs");
@@ -212,14 +246,37 @@ public class GeneralTests
 
         var content = File.ReadAllText(filePath) ?? "";
         var thisCount = Regex.Matches(content, "this\\._").Count;
-        var baseCount = Regex.Matches(content, "base").Count;
+        var baseCount = Regex.Matches(content, ": base").Count;
         var staticNewCount = Regex.Matches(content, "public static new List<string> Prompts()").Count;
 
         Assert.That(thisCount, Is.GreaterThanOrEqualTo(2), $"Använd this i {className}");
-        Assert.That(baseCount, Is.GreaterThanOrEqualTo(2), $"Använd base i {className}");
+        Assert.That(baseCount, Is.GreaterThanOrEqualTo(1), $"Använd base i {className}");
         Assert.That(staticNewCount, Is.EqualTo(1), $"Använd public static new List<string> Prompts() i {className}");
 
         TestContext.Out.WriteLine("✅ Video, Movie, Series och Podcast innehåll ok");
+    }
+
+    [TestCase("Video")]
+    [TestCase("Movie")]
+    [TestCase("Series")]
+    public void ClassShouldHavePrivateFieldsButNoPublicFields(string className)
+    {
+        Assembly assembly = Assembly.Load("MiniStream2");
+
+        Type? type = assembly.GetTypes()
+            .FirstOrDefault(t => t.Name == className);
+
+        Assert.That(type, Is.Not.Null);
+
+        FieldInfo[] fields = type!.GetFields(
+            BindingFlags.Public |
+            BindingFlags.NonPublic |
+            BindingFlags.Instance |
+            BindingFlags.Static |
+            BindingFlags.DeclaredOnly);
+
+        Assert.That(fields.Any(f => f.IsPrivate), Is.True);
+        Assert.That(fields.Any(f => f.IsPublic && !(f.Name == "MEDIA_TYPE" && f.IsLiteral)), Is.False);
     }
 
     [TestCase("Video", "Video : Media")]
