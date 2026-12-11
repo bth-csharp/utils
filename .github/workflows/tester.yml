@@ -58,7 +58,6 @@ jobs:
 
       - name: Run kmom test in ${{ matrix.folder }}
         if: always()
-        continue-on-error: true
         run: |
           echo "🔬 Running kmom: ${{ matrix.folder }}"
           rsync -av --delete ./utils/tests/${{ matrix.folder }}/ ./${{ matrix.folder }}/
